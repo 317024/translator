@@ -1,747 +1,424 @@
-```html
+
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>「導」向世界｜雙語自動對話</title>
+<title>「導」向世界｜雙語語音翻譯助手</title>
 
 <style>
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 body {
-    margin: 0;
-    font-family: Arial, "Microsoft JhengHei", sans-serif;
-    background: #f5f7fa;
-    color: #222;
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f5f8;
+  color: #172b4d;
 }
 
-.container {
-    max-width: 600px;
-    margin: auto;
-    padding: 25px 18px;
+header {
+  background: #173d61;
+  color: white;
+  text-align: center;
+  padding: 24px 12px;
 }
 
-h1 {
-    text-align: center;
-    font-size: 30px;
-    margin-bottom: 8px;
+header h1 {
+  font-size: 25px;
+  margin: 0 0 8px;
 }
 
-.subtitle {
-    text-align: center;
-    color: #555;
-    margin-bottom: 25px;
+header p {
+  margin: 0;
+  font-size: 16px;
 }
 
-.mode {
-    background: white;
-    border-radius: 18px;
-    padding: 22px;
-    margin-bottom: 18px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+main {
+  max-width: 600px;
+  margin: auto;
+  padding: 18px;
 }
 
-.mode h2 {
-    margin-top: 0;
-    font-size: 22px;
+h2 {
+  font-size: 21px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 8px #00000010;
+}
+
+button, select, textarea {
+  width: 100%;
+  font-size: 19px;
+  border-radius: 12px;
+  padding: 15px;
+  margin: 7px 0;
 }
 
 button {
-    width: 100%;
-    padding: 18px;
-    margin-top: 10px;
-    border: none;
-    border-radius: 14px;
-    font-size: 20px;
-    font-weight: bold;
-    cursor: pointer;
-    background: #222;
-    color: white;
+  border: none;
+  background: #1c608e;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
 }
 
-button:active {
-    transform: scale(0.98);
+button:focus, select:focus, textarea:focus {
+  outline: 4px solid #f2b84b;
+  outline-offset: 2px;
 }
 
-.start {
-    background: #1769aa;
-    font-size: 23px;
-    padding: 22px;
+button.secondary {
+  background: #e3edf5;
+  color: #173d61;
+  border: 2px solid #1c608e;
 }
 
-.stop {
-    background: #b3261e;
-    display: none;
+textarea {
+  border: 2px solid #aab8c5;
+  min-height: 95px;
+  resize: vertical;
 }
 
-.status {
-    text-align: center;
-    margin: 20px 0;
-    font-size: 19px;
-    min-height: 30px;
-    font-weight: bold;
+select {
+  border: 2px solid #aab8c5;
+  background: white;
 }
 
 .result {
-    background: white;
-    border-radius: 18px;
-    padding: 20px;
-    margin-top: 18px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-}
-
-.label {
-    font-size: 15px;
-    color: #666;
-    margin-bottom: 8px;
-}
-
-.text {
-    font-size: 21px;
-    line-height: 1.6;
-    word-break: break-word;
+  background: #edf4f9;
+  border-radius: 12px;
+  padding: 16px;
+  min-height: 65px;
+  font-size: 20px;
+  overflow-wrap: anywhere;
 }
 
 .small {
-    text-align: center;
-    color: #777;
-    font-size: 14px;
-    margin-top: 25px;
+  font-size: 15px;
+  color: #526579;
+  line-height: 1.6;
 }
 
-.direction {
-    text-align: center;
-    font-size: 18px;
-    margin-top: 10px;
-    color: #1769aa;
+.category {
+  background: #e8f0f6;
+  color: #173d61;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  font-size: 14px;
+  color: #526579;
 }
 </style>
 </head>
 
 <body>
 
-<div class="container">
+<header>
+  <h1>「導」向世界</h1>
+  <p>視障者國際移動雙語語音助手</p>
+</header>
 
-<h1>「導」向世界</h1>
+<main>
 
-<div class="subtitle">
-雙語自動對話翻譯助手
-</div>
+  <section class="card">
+    <h2>一、雙向語音翻譯</h2>
+    <p class="small">
+      請選擇語言方向，再按下語音輸入。
+    </p>
 
-<div class="mode">
+    <label for="direction">翻譯方向</label>
+    <select id="direction">
+      <option value="zh-en">中文 → English</option>
+      <option value="en-zh">English → 中文</option>
+    </select>
 
-<h2>🗣️ 雙向對話模式</h2>
+    <button onclick="startSpeech()">
+      🎤 開始語音輸入
+    </button>
 
-<div class="direction" id="direction">
-準備開始
-</div>
+    <label for="sourceText">辨識內容</label>
+    <textarea id="sourceText"
+      placeholder="語音辨識結果會顯示在這裡"></textarea>
 
-<button
-class="start"
-id="startButton"
-onclick="startConversation()">
-🎤 開始雙向對話
-</button>
+    <button onclick="translateText()">
+      翻譯內容
+    </button>
 
-<button
-class="stop"
-id="stopButton"
-onclick="stopConversation()">
-⏹️ 停止對話
-</button>
+    <h3>翻譯結果</h3>
+    <div class="result" id="translated">
+      等待翻譯內容……
+    </div>
 
-</div>
+    <button onclick="speakResult()">
+      🔊 播放翻譯語音
+    </button>
 
-<div class="status" id="status">
-請按「開始雙向對話」
-</div>
+    <button class="secondary" onclick="speakChinese()">
+      🔊 朗讀原文
+    </button>
 
-<div class="result">
+    <p id="status" class="small" aria-live="polite">
+      系統已準備就緒。
+    </p>
+  </section>
 
-<div class="label">
-你說：
-</div>
+  <section class="card">
+    <h2>二、國際移動情境溝通</h2>
+    <p class="small">
+      選擇情境，即可取得常用英文句子並播放語音。
+    </p>
 
-<div class="text" id="original">
-尚未開始
-</div>
+    <div id="categories"></div>
 
-</div>
+    <h3>情境語句</h3>
+    <div class="result" id="phrase">
+      請先選擇上方情境。
+    </div>
 
-<div class="result">
+    <button onclick="playPhrase()">
+      🔊 播放英文語句
+    </button>
+  </section>
 
-<div class="label">
-翻譯結果：
-</div>
+  <section class="card">
+    <h2>三、使用說明</h2>
+    <p>
+      1. 選擇中文或英文翻譯方向。
+    </p>
+    <p>
+      2. 按下語音輸入並說出想表達的內容。
+    </p>
+    <p>
+      3. 按下翻譯，取得另一種語言的內容。
+    </p>
+    <p>
+      4. 按下播放，讓對方聽見翻譯結果。
+    </p>
+    <p class="small">
+      本服務需要網路連線。語音辨識功能依瀏覽器支援情況而異。
+      翻譯結果請在重要溝通前確認。
+    </p>
+  </section>
 
-<div class="text" id="translated">
-尚未翻譯
-</div>
+</main>
 
-</div>
-
-<div class="small">
-目前版本需要網路連線
-</div>
-
-</div>
-
+<footer>
+  「導」向世界｜視障者國際移動雙語溝通資源
+</footer>
 
 <script>
 
-const SpeechRecognition =
+let currentPhrase = "";
+
+const data = {
+  "機場與交通": [
+    "Could you please help me find the boarding gate?",
+    "Where is the elevator?",
+    "I need assistance with boarding.",
+    "Could you please guide me to the platform?"
+  ],
+
+  "餐飲與住宿": [
+    "Could you please read the menu to me?",
+    "I would like to make a reservation.",
+    "Could you please help me find my room?",
+    "I have a visual impairment."
+  ],
+
+  "導盲犬溝通": [
+    "I am traveling with a guide dog.",
+    "My guide dog is working. Please do not distract it.",
+    "Could you please tell me the guide dog access policy?",
+    "My guide dog needs to stay with me."
+  ],
+
+  "問路與方向": [
+    "Could you please tell me how to get there?",
+    "Could you give me verbal directions?",
+    "Could you please tell me where the entrance is?",
+    "I need help finding the bus stop."
+  ],
+
+  "緊急求助": [
+    "I need help, please.",
+    "I am visually impaired. Could you assist me?",
+    "Could you please contact the staff?",
+    "I need medical assistance."
+  ]
+};
+
+function speak(text, lang) {
+  if (!text.trim()) return;
+
+  if (!("speechSynthesis" in window)) {
+    alert("目前瀏覽器不支援語音播放。");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = lang;
+  utterance.rate = 0.9;
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function startSpeech() {
+  const direction = document.getElementById("direction").value;
+  const Recognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
+  if (!Recognition) {
+    alert("此瀏覽器不支援語音辨識，請改用支援的瀏覽器。");
+    return;
+  }
 
-/* ================================
-   全域變數
-================================ */
+  const recognition = new Recognition();
 
-let conversationRunning = false;
+  recognition.lang =
+    direction === "zh-en" ? "zh-TW" : "en-US";
 
-let currentTurn = "zh";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
 
-let recognition = null;
+  document.getElementById("status").textContent =
+    "正在聆聽，請開始說話。";
 
-let lastTranslation = "";
+  recognition.onresult = function(event) {
+    document.getElementById("sourceText").value =
+      event.results[0][0].transcript;
 
-let lastVoiceLanguage = "";
+    document.getElementById("status").textContent =
+      "語音辨識完成。";
+  };
 
+  recognition.onerror = function(event) {
+    document.getElementById("status").textContent =
+      "語音辨識發生問題：" + event.error;
+  };
 
-/* ================================
-   開始雙向對話
-================================ */
-
-function startConversation() {
-
-    if (!SpeechRecognition) {
-
-        document.getElementById("status").innerText =
-            "⚠️ 此瀏覽器不支援語音辨識，請使用 iPhone Safari。";
-
-        return;
+  recognition.onend = function() {
+    if (document.getElementById("status").textContent.includes("聆聽")) {
+      document.getElementById("status").textContent =
+        "語音輸入已結束。";
     }
+  };
 
-
-    conversationRunning = true;
-
-    currentTurn = "zh";
-
-
-    document.getElementById("startButton").style.display =
-        "none";
-
-    document.getElementById("stopButton").style.display =
-        "block";
-
-
-    document.getElementById("status").innerText =
-        "🎤 請說中文";
-
-
-    document.getElementById("direction").innerText =
-        "🇨🇳 中文 → 🇬🇧 English";
-
-
-    unlockSpeech();
-
-
-    setTimeout(function() {
-
-        listen();
-
-    }, 500);
-
+  recognition.start();
 }
 
+async function translateText() {
+  const text = document.getElementById("sourceText").value.trim();
+  const direction = document.getElementById("direction").value;
+  const output = document.getElementById("translated");
+  const status = document.getElementById("status");
 
-/* ================================
-   停止
-================================ */
+  if (!text) {
+    alert("請先輸入或說出內容。");
+    return;
+  }
 
-function stopConversation() {
+  const from = direction === "zh-en" ? "zh-TW" : "en";
+  const to = direction === "zh-en" ? "en" : "zh-TW";
 
-    conversationRunning = false;
+  output.textContent = "翻譯中……";
+  status.textContent = "正在連線翻譯服務。";
 
+  try {
+    const url =
+      "https://api.mymemory.translated.net/get?q=" +
+      encodeURIComponent(text) +
+      "&langpair=" + from + "|" + to;
 
-    if (recognition) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("翻譯服務暫時無法使用");
 
-        try {
+    const data = await response.json();
 
-            recognition.stop();
-
-        }
-
-        catch (error) {
-
-            console.log(error);
-
-        }
-
+    if (data.responseStatus !== 200) {
+      throw new Error("翻譯服務回應異常");
     }
 
+    output.textContent = data.responseData.translatedText;
+    status.textContent = "翻譯完成。";
 
-    window.speechSynthesis.cancel();
-
-
-    document.getElementById("startButton").style.display =
-        "block";
-
-    document.getElementById("stopButton").style.display =
-        "none";
-
-
-    document.getElementById("status").innerText =
-        "⏹️ 對話已停止";
-
-
-    document.getElementById("direction").innerText =
-        "準備開始";
-
+  } catch (error) {
+    output.textContent = "翻譯失敗，請檢查網路或稍後再試。";
+    status.textContent = error.message;
+  }
 }
 
-
-/* ================================
-   開始聆聽
-================================ */
-
-function listen() {
-
-    if (!conversationRunning) {
-        return;
-    }
-
-
-    recognition =
-        new SpeechRecognition();
-
-
-    if (currentTurn === "zh") {
-
-        recognition.lang =
-            "zh-TW";
-
-        document.getElementById("status").innerText =
-            "🎤 請說中文";
-
-        document.getElementById("direction").innerText =
-            "🇨🇳 中文 → 🇬🇧 English";
-
-    }
-
-    else {
-
-        recognition.lang =
-            "en-US";
-
-        document.getElementById("status").innerText =
-            "🎤 Please speak English";
-
-        document.getElementById("direction").innerText =
-            "🇬🇧 English → 🇨🇳 中文";
-
-    }
-
-
-    recognition.interimResults =
-        false;
-
-    recognition.continuous =
-        false;
-
-
-    try {
-
-        recognition.start();
-
-    }
-
-    catch (error) {
-
-        console.log(error);
-
-    }
-
-
-    recognition.onresult =
-        async function(event) {
-
-            const text =
-                event.results[0][0].transcript;
-
-
-            document.getElementById("original").innerText =
-                text;
-
-
-            document.getElementById("status").innerText =
-                "🌐 正在翻譯...";
-
-
-            let languagePair;
-
-            let voiceLanguage;
-
-
-            if (currentTurn === "zh") {
-
-                languagePair =
-                    "zh-TW|en-GB";
-
-                voiceLanguage =
-                    "en-US";
-
-            }
-
-            else {
-
-                languagePair =
-                    "en-US|zh-TW";
-
-                voiceLanguage =
-                    "zh-TW";
-
-            }
-
-
-            const translated =
-                await translateText(
-                    text,
-                    languagePair
-                );
-
-
-            if (!conversationRunning) {
-                return;
-            }
-
-
-            if (translated) {
-
-                document.getElementById("translated").innerText =
-                    translated;
-
-
-                lastTranslation =
-                    translated;
-
-
-                lastVoiceLanguage =
-                    voiceLanguage;
-
-
-                document.getElementById("status").innerText =
-                    "🔊 正在播放翻譯結果...";
-
-
-                speakText(
-                    translated,
-                    voiceLanguage,
-                    function() {
-
-                        if (!conversationRunning) {
-                            return;
-                        }
-
-
-                        /*
-
-                        中文說完
-                        → 換英文
-
-                        英文說完
-                        → 換中文
-
-                        */
-
-                        if (currentTurn === "zh") {
-
-                            currentTurn =
-                                "en";
-
-                        }
-
-                        else {
-
-                            currentTurn =
-                                "zh";
-
-                        }
-
-
-                        setTimeout(function() {
-
-                            listen();
-
-                        }, 800);
-
-                    }
-
-                );
-
-            }
-
-            else {
-
-                document.getElementById("status").innerText =
-                    "⚠️ 翻譯失敗，準備再試一次。";
-
-
-                setTimeout(function() {
-
-                    listen();
-
-                }, 1500);
-
-            }
-
-        };
-
-
-    recognition.onerror =
-        function(event) {
-
-            console.log(
-                "Speech recognition error:",
-                event.error
-            );
-
-
-            if (!conversationRunning) {
-                return;
-            }
-
-
-            if (
-                event.error ===
-                "not-allowed"
-            ) {
-
-                document.getElementById("status").innerText =
-                    "⚠️ 請允許 Safari 使用麥克風。";
-
-                return;
-
-            }
-
-
-            if (
-                event.error ===
-                "no-speech"
-            ) {
-
-                document.getElementById("status").innerText =
-                    "⚠️ 沒有聽到聲音，再試一次...";
-
-
-                setTimeout(function() {
-
-                    listen();
-
-                }, 1000);
-
-
-                return;
-
-            }
-
-
-            document.getElementById("status").innerText =
-                "⚠️ 語音辨識發生問題：" +
-                event.error;
-
-        };
-
+function speakResult() {
+  const direction = document.getElementById("direction").value;
+  const text = document.getElementById("translated").textContent;
+
+  speak(text, direction === "zh-en" ? "en-US" : "zh-TW");
 }
 
+function speakChinese() {
+  const direction = document.getElementById("direction").value;
+  const text = document.getElementById("sourceText").value;
 
-/* ================================
-   翻譯
-================================ */
-
-async function translateText(
-    text,
-    languagePair
-) {
-
-    try {
-
-        const url =
-            "https://api.mymemory.translated.net/get?q=" +
-            encodeURIComponent(text) +
-            "&langpair=" +
-            encodeURIComponent(languagePair);
-
-
-        const response =
-            await fetch(url);
-
-
-        const data =
-            await response.json();
-
-
-        if (
-            data &&
-            data.responseData &&
-            data.responseData.translatedText
-        ) {
-
-            return data.responseData.translatedText;
-
-        }
-
-
-        return null;
-
-    }
-
-    catch (error) {
-
-        console.log(error);
-
-        return null;
-
-    }
-
+  speak(text, direction === "zh-en" ? "zh-TW" : "en-US");
 }
 
+function createCategories() {
+  const container = document.getElementById("categories");
 
-/* ================================
-   語音播放
-================================ */
+  Object.keys(data).forEach(category => {
+    const button = document.createElement("button");
+    button.className = "category";
+    button.textContent = category;
 
-function speakText(
-    text,
-    language,
-    onFinished
-) {
+    button.onclick = () => showPhrases(category);
 
-    if (!window.speechSynthesis) {
-
-        document.getElementById("status").innerText =
-            "⚠️ 此裝置不支援語音播放。";
-
-        return;
-
-    }
-
-
-    window.speechSynthesis.cancel();
-
-
-    const utterance =
-        new SpeechSynthesisUtterance(
-            text
-        );
-
-
-    utterance.lang =
-        language;
-
-
-    utterance.rate =
-        0.9;
-
-
-    utterance.pitch =
-        1;
-
-
-    utterance.volume =
-        1;
-
-
-    utterance.onstart =
-        function() {
-
-            document.getElementById("status").innerText =
-                "🔊 正在播放翻譯結果...";
-
-        };
-
-
-    utterance.onend =
-        function() {
-
-            if (onFinished) {
-
-                onFinished();
-
-            }
-
-        };
-
-
-    utterance.onerror =
-        function(event) {
-
-            console.log(
-                "Speech synthesis error:",
-                event
-            );
-
-
-            document.getElementById("status").innerText =
-                "⚠️ 語音播放失敗";
-
-
-            if (onFinished) {
-
-                setTimeout(
-                    onFinished,
-                    1000
-                );
-
-            }
-
-        };
-
-
-    window.speechSynthesis.speak(
-        utterance
-    );
-
+    container.appendChild(button);
+  });
 }
 
+function showPhrases(category) {
+  const container = document.getElementById("phrase");
+  container.innerHTML = "";
 
-/* ================================
-   iPhone Safari 語音啟用
-================================ */
+  data[category].forEach(sentence => {
+    const button = document.createElement("button");
+    button.className = "secondary";
+    button.textContent = sentence;
 
-function unlockSpeech() {
+    button.onclick = () => {
+      currentPhrase = sentence;
+      document.getElementById("phrase").textContent = sentence;
+    };
 
-    if (!window.speechSynthesis) {
-        return;
-    }
+    container.appendChild(button);
+  });
 
-
-    const utterance =
-        new SpeechSynthesisUtterance(
-            " "
-        );
-
-
-    utterance.volume =
-        0;
-
-
-    window.speechSynthesis.cancel();
-
-
-    window.speechSynthesis.speak(
-        utterance
-    );
-
+  currentPhrase = data[category][0];
 }
+
+function playPhrase() {
+  if (!currentPhrase) {
+    alert("請先選擇一個情境語句。");
+    return;
+  }
+
+  speak(currentPhrase, "en-US");
+}
+
+createCategories();
 
 </script>
 
 </body>
 </html>
-```
